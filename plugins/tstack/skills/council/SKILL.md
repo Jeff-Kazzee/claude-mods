@@ -57,27 +57,42 @@ keep scope limited.
 
 ## On Jeff's machine
 
-This section is added by the jeff-mods `tstack` plugin.
+This section is added by the jeff-mods `tstack` plugin. Where it differs from
+the steps above, it wins. Council runs on Jeff's subscriptions, so keep it rare
+and short.
 
+- Council is for consequential pull requests only: a production deploy, money,
+  credentials, client data or legal text, an agent rule shared across repos,
+  or a one-way door. Anything else gets one fresh-context reviewer instead.
+- Before a council starts, say which members and rounds it will use, and get
+  Jeff's yes.
+- Review before council. Start with one full review of the PR by a single
+  fresh-context reviewer. Fix what it finds, then decide whether council is
+  still worth running.
+- Two rounds at most. Round 1 uses all three members. Run round 2 only when
+  round 1 found a Blocker or Important finding that was then fixed, and send
+  it to Claude and Codex only, on the delta. Stop after round 2 whatever the
+  scores, and list what remains for Jeff. This replaces "continue this process
+  until all delegates are satisfied" above.
+- Members, on Jeff's subscriptions:
+  - Claude: Opus 5.5 as a Claude Code subagent with `tools: Read, Glob, Grep`
+    and a fresh context. Elsewhere, `claude -p --permission-mode plan --tools
+    'Read,Grep,Glob' --model opus --add-dir <repo> "<brief>"`.
+  - Codex: Sol, `codex -a never exec -s read-only -m gpt-6.1-sol -c
+    'model_reasoning_effort="medium"' -C <repo> -o <reply file> "<brief>"`.
+    Use `high` only for a trust boundary or possible data loss.
+  - Antigravity: Gemini, round 1 only, because its quota is the smallest. Run
+    `agy --mode plan --sandbox --effort high --print-timeout 900s -p "<brief>"`
+    from the review folder, keeping `-p` last so it takes the brief. When its
+    quota is out, report it as `not run` and do not substitute another model.
+  - The `hill-climb` skill's `references/runtimes.md` has the other runtime
+    commands and the date each was checked.
 - When the user gives a target score, or says "climb" or "until they agree on
   X", use the `hill-climb` skill instead. It hides the target from the judges,
-  which this skill does not.
-- Default members: Claude Opus 5.5, GPT-6.1 Sol (`gpt-6.1-sol`), and a third
-  provider when one is reachable. Gemini CLI is not installed, so Gemini Pro is
-  `not run` until it is. Report a missing member, as above.
-- Routes outside T3 Code, by parent runtime:
-  - Sol: `codex -a never exec -s read-only -m gpt-6.1-sol -c
-    'model_reasoning_effort="high"' -C <repo> -o <reply file> "<brief>"`.
-  - Opus: in Claude Code, a subagent with `tools: Read, Glob, Grep` and a fresh
-    context. Elsewhere, `claude -p --permission-mode plan --tools
-    'Read,Grep,Glob' --model opus --add-dir <repo> "<brief>"`.
-  - Third provider: in DeepSeek Harness, a `handoff` to the `reviewer` role
-    with a `provider` and `model` override (for example `meta/muse-wonder` or
-    a `cline-pass/*` model). Elsewhere, `cline --plan --auto-approve false
-    --provider <id> --model <model> "<brief>"`. In Cline, `-p` means plan mode.
-  - The `hill-climb` skill's `references/runtimes.md` has the full commands and
-    the date each was checked.
+  which this skill does not. Prefer the project's verify skill as the frozen
+  check there, so the climb needs no judges.
 - Give every delegate the same brief. Never show one delegate another's answer
-  or an earlier round's scores.
+  or an earlier round's scores, and keep commit logs and earlier reviews out of
+  the folder the judges read.
 - A finding about code counts only when you reproduce it with a command that
   fails on the current head.
